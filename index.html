@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Device Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --c-bg:       #0a0f0a;
+      --c-card-bg:  #0d160d;
+      --c-border:   #1e3a1e;
+      --c-glow:     #00ff41;
+      --c-glow-dim: #00c030;
+      --c-text:     #00ff41;
+      --c-muted:    #44884f;
+      --font-pixel: 'Press Start 2P', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      line-height: 1.8;
+      background-color: var(--c-bg);
+      color: var(--c-text);
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+      min-height: 100vh;
+      background-image: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.7) 100%);
+      background-attachment: fixed;
+    }
+
+    body::before {
+      content: '';
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px, transparent 3px,
+        rgba(0,0,0,0.04) 3px, rgba(0,0,0,0.04) 4px
+      );
+    }
+
+    h1 {
+      font-family: var(--font-pixel);
+      font-size: clamp(12px, 2.5vw, 18px);
+      color: var(--c-glow);
+      text-shadow: 0 0 8px var(--c-glow), 0 0 20px rgba(0,255,65,0.5);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 4px solid var(--c-border);
+    }
+
+    h1::after {
+      content: "\2588";
+      display: inline-block;
+      margin-left: 6px;
+      font-size: 0.8em;
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+
+    .card {
+      background: var(--c-card-bg);
+      margin-bottom: 20px;
+      box-shadow: 0 0 0 4px var(--c-border), 0 0 16px rgba(0,255,65,0.06);
+      clip-path: polygon(
+        8px 0%, calc(100% - 8px) 0%,
+        100% 8px, 100% calc(100% - 8px),
+        calc(100% - 8px) 100%, 8px 100%,
+        0% calc(100% - 8px), 0% 8px
+      );
+      animation: flicker-in 0.3s ease-out both;
+    }
+
+    .card:nth-child(2) { animation-delay: 0.08s; }
+    .card:nth-child(3) { animation-delay: 0.16s; }
+    .card:nth-child(4) { animation-delay: 0.24s; }
+
+    @keyframes flicker-in {
+      0%   { opacity: 0; filter: brightness(3); }
+      40%  { opacity: 1; filter: brightness(1.5); }
+      60%  { opacity: 0.6; }
+      100% { opacity: 1; filter: brightness(1); }
+    }
+
+    h2 {
+      font-family: var(--font-pixel);
+      font-size: clamp(8px, 1.5vw, 10px);
+      color: var(--c-glow);
+      text-shadow: 0 0 6px rgba(0,255,65,0.7);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin: 0;
+      padding: 14px 20px 10px;
+      border-bottom: 2px solid var(--c-border);
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      padding: 7px 20px;
+      border-bottom: 1px solid rgba(0,255,65,0.07);
+      transition: background 120ms;
+    }
+
+    .row:last-of-type { border-bottom: none; padding-bottom: 14px; }
+    .row:hover        { background: rgba(0,255,65,0.04); }
+
+    .label {
+      color: var(--c-muted);
+      font-size: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .value {
+      color: var(--c-text);
+      font-size: 9px;
+      text-align: right;
+      word-break: break-all;
+      text-shadow: 0 0 4px rgba(0,255,65,0.4);
+    }
+
+    .badge {
+      font-family: var(--font-pixel);
+      font-size: 7px;
+      padding: 4px 8px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      display: inline-block;
+      box-shadow:
+        2px 0 0 0 currentColor,
+       -2px 0 0 0 currentColor,
+        0 2px 0 0 currentColor,
+        0 -2px 0 0 currentColor;
+    }
+
+    .online  { background: #0a1f0a; color: #00ff41; text-shadow: 0 0 6px #00ff41; }
+    .offline { background: #1f0a0a; color: #ff4141; text-shadow: 0 0 6px #ff4141; }
+
+    #geo-btn {
+      display: block;
+      margin: 10px 20px 16px;
+      padding: 10px 16px;
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      color: var(--c-bg);
+      background: var(--c-glow);
+      border: none;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      box-shadow: 4px 4px 0 0 var(--c-glow-dim);
+      transition: transform 80ms, box-shadow 80ms;
+      clip-path: polygon(
+        4px 0%, calc(100% - 4px) 0%,
+        100% 4px, 100% calc(100% - 4px),
+        calc(100% - 4px) 100%, 4px 100%,
+        0% calc(100% - 4px), 0% 4px
+      );
+    }
+
+    #geo-btn:hover  { background: #00e838; }
+    #geo-btn:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 0 var(--c-glow-dim); }
+
+    ::-webkit-scrollbar       { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--c-bg); }
+    ::-webkit-scrollbar-thumb { background: var(--c-border); }
+
+    @media (min-width: 600px) {
+      body   { font-size: 10px; }
+      .label { font-size: 9px; }
+      .value { font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <h1>&#128421;&#65039; Device Dashboard</h1>
+
+  <div class="card" id="browser-card">
+    <h2>&#127760; Браузер та система</h2>
+  </div>
+
+  <div class="card" id="screen-card">
+    <h2>&#128208; Екран та вікно</h2>
+  </div>
+
+  <div class="card" id="location-card">
+    <h2>&#127757; Мережа та локація</h2>
+    <button id="geo-btn">&#128205; Отримати GPS-координати</button>
+  </div>
+
+  <script>
+    function row(label, value) {
+      return `<div class="row"><span class="label">${label}</span><span class="value">${value}</span></div>`;
+    }
+
+    const deviceType = /tablet|iPad/i.test(navigator.userAgent) ? "&#128241; Tablet"
+                     : /mobile|android|iphone/i.test(navigator.userAgent) ? "&#128241; Mobile"
+                     : "&#128421;&#65039; Desktop";
+
+    document.getElementById("browser-card").innerHTML += `
+      ${row("Тип пристрою", deviceType)}
+      ${row("Мова браузера", navigator.language)}
+      ${row("CPU ядер", navigator.hardwareConcurrency)}
+      ${row("RAM", (navigator.deviceMemory || "?") + " ГБ")}
+      ${row("Тачскрін", navigator.maxTouchPoints > 0 ? "&#9989; Так" : "&#10060; Ні")}
+      ${row("Dark mode", window.matchMedia("(prefers-color-scheme: dark)").matches ? "&#127769; Увімкнено" : "&#9728;&#65039; Вимкнено")}
+      ${row("Cookie", navigator.cookieEnabled ? "&#9989;" : "&#10060;")}
+      ${row("Статус мережі", `<span class="badge ${navigator.onLine ? "online" : "offline"}">${navigator.onLine ? "&#128994; Online" : "&#128308; Offline"}</span>`)}
+    `;
+
+    document.getElementById("screen-card").innerHTML += `
+      ${row("Екран (фіз.)", `${screen.width} &times; ${screen.height} px`)}
+      ${row("Вікно браузера", `${window.innerWidth} &times; ${window.innerHeight} px`)}
+      ${row("Pixel Ratio (Retina?)", window.devicePixelRatio + "x")}
+      ${row("Орієнтація", window.matchMedia("(orientation: landscape)").matches ? "&#8596;&#65039; Landscape" : "&#8597;&#65039; Portrait")}
+      ${row("Глибина кольору", screen.colorDepth + " біт")}
+    `;
+
+    const locCard = document.getElementById("location-card");
+
+    fetch("https://ipapi.co/json/")
+      .then(r => r.json())
+      .then(d => {
+        locCard.insertAdjacentHTML("afterbegin", `
+          ${row("IP адреса", d.ip)}
+          ${row("Країна", d.country_name + " " + d.country_code)}
+          ${row("Місто", d.city)}
+          ${row("Часовий пояс", d.timezone)}
+          ${row("Провайдер", d.org)}
+        `);
+      });
+
+    document.getElementById("geo-btn").addEventListener("click", () => {
+      navigator.geolocation.getCurrentPosition(
+        ({ coords }) => {
+          locCard.insertAdjacentHTML("beforeend", `
+            ${row("GPS Широта", coords.latitude.toFixed(6))}
+            ${row("GPS Довгота", coords.longitude.toFixed(6))}
+            ${row("Точність", coords.accuracy + " м")}
+          `);
+          document.getElementById("geo-btn").remove();
+        },
+        (err) => alert("Помилка геолокації: " + err.message)
+      );
+    });
+
+    window.addEventListener("resize", () => {
+      document.querySelector("#screen-card .row:nth-child(3) .value")
+        .textContent = `${window.innerWidth} × ${window.innerHeight} px`;
+    });
+  </script>
+</body>
+</html>
